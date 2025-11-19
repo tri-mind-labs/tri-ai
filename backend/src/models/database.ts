@@ -68,6 +68,20 @@ export function initDatabase(): Database.Database {
       message TEXT NOT NULL,
       current_spend REAL NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS response_cache (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      prompt_hash TEXT NOT NULL UNIQUE,
+      prompt TEXT NOT NULL,
+      responses TEXT NOT NULL,
+      aggregated TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      last_accessed TEXT NOT NULL,
+      access_count INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_prompt_hash ON response_cache(prompt_hash);
+    CREATE INDEX IF NOT EXISTS idx_created_at ON response_cache(created_at);
   `);
 
   console.log('Database initialized at:', config.databasePath);

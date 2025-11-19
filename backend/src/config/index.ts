@@ -12,6 +12,12 @@ export const config = {
   testingMode: process.env.TESTING_MODE === 'true',
   tempGateEnabled: process.env.TEMP_GATE_ENABLED === 'true',
 
+  // Toggleable Budget-Saving Features (All ENABLED by default for safety)
+  validationAiEnabled: process.env.VALIDATION_AI_ENABLED !== 'false', // Use Gemini to validate prompts first
+  cacheEnabled: process.env.CACHE_ENABLED !== 'false', // Cache responses to avoid duplicate calls
+  promptCleanupEnabled: process.env.PROMPT_CLEANUP_ENABLED !== 'false', // Auto-fix prompts
+  smartRoutingEnabled: process.env.SMART_ROUTING_ENABLED !== 'false', // Smart 1/2/3 AI routing
+
   // Budget Limits
   monthlyBudgetLimit: parseFloat(process.env.MONTHLY_BUDGET_LIMIT || '15.00'),
   dailyBudgetLimit: parseFloat(process.env.DAILY_BUDGET_LIMIT || '5.00'),
@@ -69,8 +75,12 @@ export function validateConfig(): void {
   }
 
   console.log('Configuration loaded:');
-  console.log(`- Testing Mode: ${config.testingMode ? 'ENABLED' : 'DISABLED'}`);
-  console.log(`- Temp Gate: ${config.tempGateEnabled ? 'ENABLED' : 'DISABLED'}`);
+  console.log(`- Testing Mode: ${config.testingMode ? 'ENABLED ✓' : 'DISABLED ✗'}`);
+  console.log(`- Temp Gate: ${config.tempGateEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
+  console.log(`- Validation AI: ${config.validationAiEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
+  console.log(`- Response Cache: ${config.cacheEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
+  console.log(`- Prompt Cleanup: ${config.promptCleanupEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
+  console.log(`- Smart Routing: ${config.smartRoutingEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
   console.log(`- Monthly Budget Limit: $${config.monthlyBudgetLimit}`);
   console.log(`- Daily Budget Limit: $${config.dailyBudgetLimit}`);
 }

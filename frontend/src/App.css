@@ -35,23 +35,42 @@
   gap: 1rem;
   align-items: center;
   flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.badges-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .badge {
   padding: 0.4rem 0.8rem;
   border-radius: 20px;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  cursor: help;
+  white-space: nowrap;
 }
 
 .testing-mode {
   background: #ffd93d;
   color: #333;
+  border: 2px solid #f0c020;
 }
 
 .gate-enabled {
   background: #6bcf7f;
   color: white;
+  border: 2px solid #5ab36a;
+}
+
+.feature-enabled {
+  background: #e3f2fd;
+  color: #1976d2;
+  border: 1px solid #90caf9;
+  font-size: 0.7rem;
 }
 
 .dashboard-toggle {

@@ -31,15 +31,43 @@ function App() {
       <header className="app-header">
         <div className="header-content">
           <h1>TriAI</h1>
-          <p className="subtitle">Multi-AI Chat System</p>
+          <p className="subtitle">Multi-AI Chat System with Smart Budget Protection</p>
         </div>
         <div className="header-actions">
-          {config?.testingMode && (
-            <span className="badge testing-mode">Testing Mode</span>
-          )}
-          {config?.tempGateEnabled && (
-            <span className="badge gate-enabled">Gate Enabled</span>
-          )}
+          <div className="badges-row">
+            {config?.testingMode && (
+              <span className="badge testing-mode" title="Testing mode enabled - free credits only">
+                🛡️ Testing Mode
+              </span>
+            )}
+            {config?.tempGateEnabled && (
+              <span className="badge gate-enabled" title="Spending gate enabled - blocks when free credits exhausted">
+                🔒 Gate ON
+              </span>
+            )}
+          </div>
+          <div className="badges-row">
+            {config?.featureFlags?.validationAiEnabled && (
+              <span className="badge feature-enabled" title="Validation AI checks prompts before calling all AIs">
+                ✓ Validation AI
+              </span>
+            )}
+            {config?.featureFlags?.cacheEnabled && (
+              <span className="badge feature-enabled" title="Caches responses to avoid duplicate API calls">
+                ✓ Cache
+              </span>
+            )}
+            {config?.featureFlags?.promptCleanupEnabled && (
+              <span className="badge feature-enabled" title="Auto-fixes typos and formatting">
+                ✓ Auto-Fix
+              </span>
+            )}
+            {config?.featureFlags?.smartRoutingEnabled && (
+              <span className="badge feature-enabled" title="Routes simple prompts to fewer AIs">
+                ✓ Smart Routing
+              </span>
+            )}
+          </div>
           <button
             className="dashboard-toggle"
             onClick={() => setShowDashboard(!showDashboard)}

@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { getBudgetStatus, getRecentUsage } from '../models/database';
 import { getBudgetStatusHandler } from '../middleware/budgetGuardian';
+import { getCacheStats } from '../services/responseCache';
 import { config } from '../config';
 
 const router = Router();
@@ -41,6 +42,12 @@ router.get('/config', (req: Request, res: Response) => {
   res.json({
     testingMode: config.testingMode,
     tempGateEnabled: config.tempGateEnabled,
+    featureFlags: {
+      validationAiEnabled: config.validationAiEnabled,
+      cacheEnabled: config.cacheEnabled,
+      promptCleanupEnabled: config.promptCleanupEnabled,
+      smartRoutingEnabled: config.smartRoutingEnabled
+    },
     limits: {
       dailyBudget: config.dailyBudgetLimit,
       monthlyBudget: config.monthlyBudgetLimit,
@@ -72,6 +79,27 @@ router.get('/health', (req: Request, res: Response) => {
       canAcceptPrompts: budgetStatus.canSubmitPrompt
     }
   });
+});
+
+/**
+ * GET /api/status/cache
+ * Get cache statistics
+ */
+router.get('/cache', (req: Request, res: Response) => {
+  try {
+    const stats = getCacheStats();
+
+    res.json({
+      enabled: config.cacheEnabled,
+      stats
+    });
+  } catch (error) {
+    console.error('Error getting cache stats:', error);
+    res.status(500).json({
+      error: 'Failed to get cache statistics',
+      message: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
 });
 
 export default router;
