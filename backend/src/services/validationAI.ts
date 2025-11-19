@@ -33,13 +33,13 @@ export interface ValidationResult {
  * Determines if prompt needs all 3 AIs or can use fewer
  */
 export async function validateWithAI(prompt: string): Promise<ValidationResult> {
-  if (!config.validationAiEnabled) {
-    // If validation is disabled, return default (all AIs)
+  if (!config.validationAiEnabled || !config.googleApiKey) {
+    // If validation is disabled or no API key, return default (all AIs)
     return {
       isValid: true,
       needsAllThreeAIs: true,
       suggestedAIs: ['claude', 'gpt4', 'gemini'],
-      reason: 'Validation AI disabled - using all AIs',
+      reason: config.googleApiKey ? 'Validation AI disabled - using all AIs' : 'No Gemini API key - using all AIs',
       score: 1.0
     };
   }

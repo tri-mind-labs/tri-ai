@@ -169,6 +169,19 @@ export async function callGPT4(prompt: string): Promise<AIResponse> {
 export async function callGemini(prompt: string): Promise<AIResponse> {
   const startTime = Date.now();
 
+  // Check if API key is available
+  if (!config.googleApiKey) {
+    return {
+      provider: 'gemini',
+      response: '',
+      promptTokens: 0,
+      responseTokens: 0,
+      estimatedCost: 0,
+      error: 'Gemini API key not configured',
+      processingTime: Date.now() - startTime
+    };
+  }
+
   try {
     const client = getGeminiClient();
     const model = client.getGenerativeModel({ model: 'gemini-pro' });
