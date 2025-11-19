@@ -5,6 +5,7 @@ import { recordUsage, getBudgetStatus } from '../models/database';
 import { validateWithAI, cleanupPrompt } from '../services/validationAI';
 import { getCachedResponse, cacheResponse } from '../services/responseCache';
 import { callSelectedProviders, determineProviders } from '../services/smartRouter';
+import { judgeResponses } from '../services/judgeAI';
 import { config } from '../config';
 
 const router = Router();
@@ -161,6 +162,16 @@ router.post('/', async (req: Request, res: Response) => {
     console.log('Step 7: Aggregating responses...');
     const aggregated = aggregateResponses(responses);
 
+    // Step 7.5: Use Judge AI to pick/combine best response (if enabled)
+    let judgeResult = null;
+    if (config.judgeAiEnabled) {
+      console.log('Step 7.5: Running Judge AI to select best response...');
+      judgeResult = await judgeResponses(prompt, responses);
+      console.log('✓ Judge selected:', judgeResult.selectedProvider || 'combined');
+      console.log('  Confidence:', (judgeResult.confidence * 100).toFixed(0) + '%');
+      console.log('  Reasoning:', judgeResult.reasoning);
+    }
+
     // Step 8: Cache the response (if enabled)
     if (config.cacheEnabled) {
       console.log('Step 8: Caching response...');
@@ -202,6 +213,12 @@ router.post('/', async (req: Request, res: Response) => {
       } : undefined,
       providersUsed: providersToUse,
       aggregated,
+      judgeResult: judgeResult ? {
+        recommendedResponse: judgeResult.recommendedResponse,
+        reasoning: judgeResult.reasoning,
+        selectedProvider: judgeResult.selectedProvider,
+        confidence: judgeResult.confidence
+      } : undefined,
       budgetStatus: {
         dailySpent: budgetStatus.dailySpent,
         monthlySpent: budgetStatus.monthlySpent,
@@ -212,7 +229,8 @@ router.post('/', async (req: Request, res: Response) => {
         validationAiEnabled: config.validationAiEnabled,
         cacheEnabled: config.cacheEnabled,
         promptCleanupEnabled: config.promptCleanupEnabled,
-        smartRoutingEnabled: config.smartRoutingEnabled
+        smartRoutingEnabled: config.smartRoutingEnabled,
+        judgeAiEnabled: config.judgeAiEnabled
       }
     });
   } catch (error) {

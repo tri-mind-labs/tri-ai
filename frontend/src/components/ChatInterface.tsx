@@ -14,12 +14,23 @@ interface Message {
   error?: string;
   timestamp: Date;
   loading?: boolean;
+  showAllResponses?: boolean;
 }
 
 export default function ChatInterface({ budgetStatus, onBudgetUpdate }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const toggleShowAllResponses = (messageId: string) => {
+    setMessages(prev =>
+      prev.map(msg =>
+        msg.id === messageId
+          ? { ...msg, showAllResponses: !msg.showAllResponses }
+          : msg
+      )
+    );
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,6 +126,36 @@ export default function ChatInterface({ budgetStatus, onBudgetUpdate }: Props) {
 
               {msg.response && (
                 <div className="ai-responses">
+                  {/* Judge AI Recommended Response */}
+                  {msg.response.judgeResult && (
+                    <div className="recommended-response">
+                      <div className="recommended-header">
+                        <div className="recommended-title">
+                          <span className="star-icon">⭐</span>
+                          <strong>Best Answer</strong>
+                          {msg.response.judgeResult.selectedProvider && (
+                            <span className="selected-badge">
+                              {msg.response.judgeResult.selectedProvider === 'combined'
+                                ? 'Combined from multiple AIs'
+                                : `from ${msg.response.judgeResult.selectedProvider.toUpperCase()}`}
+                            </span>
+                          )}
+                        </div>
+                        <div className="confidence-bar">
+                          <span className="confidence-label">Confidence:</span>
+                          <span className="confidence-value">{(msg.response.judgeResult.confidence * 100).toFixed(0)}%</span>
+                        </div>
+                      </div>
+                      <div className="recommended-content">
+                        <p>{msg.response.judgeResult.recommendedResponse}</p>
+                      </div>
+                      <div className="judge-reasoning">
+                        <small>{msg.response.judgeResult.reasoning}</small>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Summary Stats */}
                   <div className="response-summary">
                     <div className="summary-item">
                       <span className="label">Cost:</span>
@@ -136,58 +177,71 @@ export default function ChatInterface({ budgetStatus, onBudgetUpdate }: Props) {
                     </div>
                   </div>
 
-                  <div className="provider-responses">
-                    {msg.response.aggregated.responses.map((resp, idx) => (
-                      <div key={idx} className={`provider-response ${resp.provider}`}>
-                        <div className="provider-header">
-                          <span className="provider-name">{resp.provider.toUpperCase()}</span>
-                          <span className="provider-stats">
-                            {resp.error ? (
-                              <span className="error-badge">ERROR</span>
-                            ) : (
-                              <>
-                                ${resp.estimatedCost.toFixed(4)} · {resp.processingTime}ms
-                              </>
-                            )}
-                          </span>
-                        </div>
-                        <div className="provider-content">
-                          {resp.error ? (
-                            <p className="error-text">{resp.error}</p>
-                          ) : (
-                            <p>{resp.response}</p>
+                  {/* Toggle Button to Show All Responses */}
+                  <button
+                    className="toggle-responses-btn"
+                    onClick={() => toggleShowAllResponses(msg.id)}
+                  >
+                    {msg.showAllResponses ? '▼ Hide' : '▶ Show'} All Individual AI Responses
+                  </button>
+
+                  {/* Individual Provider Responses (Collapsed by Default) */}
+                  {msg.showAllResponses && (
+                    <>
+                      <div className="provider-responses">
+                        {msg.response.aggregated.responses.map((resp, idx) => (
+                          <div key={idx} className={`provider-response ${resp.provider}`}>
+                            <div className="provider-header">
+                              <span className="provider-name">{resp.provider.toUpperCase()}</span>
+                              <span className="provider-stats">
+                                {resp.error ? (
+                                  <span className="error-badge">ERROR</span>
+                                ) : (
+                                  <>
+                                    ${resp.estimatedCost.toFixed(4)} · {resp.processingTime}ms
+                                  </>
+                                )}
+                              </span>
+                            </div>
+                            <div className="provider-content">
+                              {resp.error ? (
+                                <p className="error-text">{resp.error}</p>
+                              ) : (
+                                <p>{resp.response}</p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {msg.response.aggregated.analysis && (
+                        <div className="analysis">
+                          {msg.response.aggregated.analysis.agreements.length > 0 && (
+                            <div className="analysis-section">
+                              <h4>Agreements</h4>
+                              <ul>
+                                {msg.response.aggregated.analysis.agreements.map((a, i) => (
+                                  <li key={i}>{a}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {msg.response.aggregated.analysis.uniqueInsights.length > 0 && (
+                            <div className="analysis-section">
+                              <h4>Unique Insights</h4>
+                              <ul>
+                                {msg.response.aggregated.analysis.uniqueInsights.map((insight, i) => (
+                                  <li key={i}>
+                                    <strong>[{insight.provider}]</strong> {insight.insight}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           )}
                         </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {msg.response.aggregated.analysis && (
-                    <div className="analysis">
-                      {msg.response.aggregated.analysis.agreements.length > 0 && (
-                        <div className="analysis-section">
-                          <h4>Agreements</h4>
-                          <ul>
-                            {msg.response.aggregated.analysis.agreements.map((a, i) => (
-                              <li key={i}>{a}</li>
-                            ))}
-                          </ul>
-                        </div>
                       )}
-
-                      {msg.response.aggregated.analysis.uniqueInsights.length > 0 && (
-                        <div className="analysis-section">
-                          <h4>Unique Insights</h4>
-                          <ul>
-                            {msg.response.aggregated.analysis.uniqueInsights.map((insight, i) => (
-                              <li key={i}>
-                                <strong>[{insight.provider}]</strong> {insight.insight}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
+                    </>
                   )}
                 </div>
               )}

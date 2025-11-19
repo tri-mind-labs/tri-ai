@@ -122,6 +122,106 @@
   gap: 1rem;
 }
 
+/* Recommended Response (Judge AI) */
+.recommended-response {
+  background: linear-gradient(135deg, #fff5e6 0%, #fffaf0 100%);
+  border: 2px solid #ffa500;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.2);
+}
+
+.recommended-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.recommended-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.star-icon {
+  font-size: 1.5rem;
+}
+
+.selected-badge {
+  background: #ffa500;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-left: 0.5rem;
+}
+
+.confidence-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.confidence-label {
+  font-size: 0.85rem;
+  color: #666;
+  font-weight: 600;
+}
+
+.confidence-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffa500;
+}
+
+.recommended-content {
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #333;
+}
+
+.recommended-content p {
+  margin: 0;
+}
+
+.judge-reasoning {
+  color: #666;
+  font-style: italic;
+  padding-top: 0.75rem;
+  border-top: 1px solid #ffd280;
+}
+
+/* Toggle Button */
+.toggle-responses-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.toggle-responses-btn:hover {
+  background: #5568d3;
+  transform: translateY(-1px);
+}
+
+.toggle-responses-btn:active {
+  transform: translateY(0);
+}
+
 .response-summary {
   display: flex;
   gap: 2rem;

@@ -28,6 +28,12 @@ export interface ChatResponse {
     };
     consensus?: string;
   };
+  judgeResult?: {
+    recommendedResponse: string;
+    reasoning: string;
+    selectedProvider?: 'claude' | 'gpt4' | 'gemini' | 'combined';
+    confidence: number;
+  };
   budgetStatus: {
     dailySpent: number;
     monthlySpent: number;

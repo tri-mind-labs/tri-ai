@@ -17,6 +17,7 @@ export const config = {
   cacheEnabled: process.env.CACHE_ENABLED !== 'false', // Cache responses to avoid duplicate calls
   promptCleanupEnabled: process.env.PROMPT_CLEANUP_ENABLED !== 'false', // Auto-fix prompts
   smartRoutingEnabled: process.env.SMART_ROUTING_ENABLED !== 'false', // Smart 1/2/3 AI routing
+  judgeAiEnabled: process.env.JUDGE_AI_ENABLED !== 'false', // Use Judge AI to pick/combine best responses
 
   // Budget Limits
   monthlyBudgetLimit: parseFloat(process.env.MONTHLY_BUDGET_LIMIT || '15.00'),
@@ -81,6 +82,7 @@ export function validateConfig(): void {
   console.log(`- Response Cache: ${config.cacheEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
   console.log(`- Prompt Cleanup: ${config.promptCleanupEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
   console.log(`- Smart Routing: ${config.smartRoutingEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
+  console.log(`- Judge AI: ${config.judgeAiEnabled ? 'ENABLED ✓' : 'DISABLED ✗'}`);
   console.log(`- Monthly Budget Limit: $${config.monthlyBudgetLimit}`);
   console.log(`- Daily Budget Limit: $${config.dailyBudgetLimit}`);
 }
