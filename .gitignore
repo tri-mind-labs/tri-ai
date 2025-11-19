@@ -13,6 +13,7 @@ yarn-error.log*
 *.db
 *.sqlite
 *.sqlite3
+backend/data/
 
 # Build outputs
 dist/
